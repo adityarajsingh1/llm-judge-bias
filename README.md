@@ -6,7 +6,35 @@ If you don't measure those biases, you can't tell a better model from a longer-w
 
 ## Status
 
-Just started. What exists so far: the package skeleton, CI and the license. The judge interface comes next.
+Just started. What exists so far:
+
+- **The judge interface.** A pointwise judge scores one answer on a scale (`score(item, answer) -> Score`). A pairwise judge says which of two answers is better, or that they tie (`compare(item, first, second) -> Verdict`). Verdicts are given by position, "first" or "second", because the order is exactly what a position-bias test changes. `PairwiseFromScores` turns a pointwise judge into a pairwise one.
+- **A provider interface** for the models behind LLM judges, with a fake LLM so everything runs without an API key.
+- **Simulated judges** with biases planted at a known strength. They aren't LLMs. They're there to check the bias tests: a test that can't find a planted bias, or finds one that isn't there, can't be trusted on a real judge.
+
+Next come judge prompts for real models, a hand-labelled set of answer pairs where the better answer is known, and the bias tests themselves. There are no bias numbers for real judges yet, and any number from a simulated judge will always be labelled as simulated.
+
+## Trying it
+
+```bash
+pip install -e ".[dev]"
+```
+
+```python
+from llm_judge_bias import Item, SimulatedJudge
+
+item = Item("Why is the sky blue?")
+good = "Sunlight scatters off air molecules, and blue light scatters the most."
+weak = "Because it reflects the ocean."
+quality = {good: 0.8, weak: 0.3}  # true quality, 0 to 1
+
+# a simulated judge that adds 0.6 to whichever answer it reads first
+judge = SimulatedJudge(quality, position_bias=0.6)
+judge.compare(item, good, weak).winner  # 'first': the better answer, shown first
+judge.compare(item, weak, good).winner  # 'first' again: the order beat the quality
+```
+
+A judge whose verdict changes when you swap the answers is telling you about the order, not the answers. Measuring how often that happens, on real judges, is what this project is for.
 
 ## Development
 
