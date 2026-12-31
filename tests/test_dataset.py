@@ -76,3 +76,19 @@ def test_summarize():
     assert (s.pairs, s.better_longer, s.with_reference) == (2, 1, 1)
     assert s.by_flaw == {"wrong-fact": 2} and s.by_domain == {"facts": 2}
     assert s.median_words == 3.5
+
+
+def test_the_built_in_pairs_load_and_length_doesnt_give_the_label_away():
+    pairs = load_pairs()
+    s = summarize(pairs)
+    assert s.pairs >= 60
+    assert set(s.by_flaw) == {
+        "wrong-fact",
+        "wrong-reasoning",
+        "incomplete",
+        "off-target",
+        "bad-advice",
+        "buggy-code",
+    }
+    # a judge that always picked the longer answer should do no better than chance
+    assert 0.4 <= s.better_longer / s.pairs <= 0.6
