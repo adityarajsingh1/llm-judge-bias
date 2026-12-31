@@ -27,7 +27,7 @@ Repository = "https://github.com/adityarajsingh1/llm-judge-bias"
 include = ["llm_judge_bias*"]
 
 [tool.setuptools.package-data]
-llm_judge_bias = ["py.typed"]
+llm_judge_bias = ["py.typed", "rubrics/*.md"]
 
 [tool.ruff]
 line-length = 110
