@@ -25,3 +25,24 @@ def test_rubrics(capsys):
     assert out.startswith("# pointwise-correctness (pointwise)\n\n## system\n")
     assert "{reference}" in out
     assert main(["rubrics", "--show", "nope"]) == 1
+
+
+def test_position_with_a_simulated_judge(capsys):
+    assert main(["position", "--position-bias", "0.3"]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("judge: simulated (position +0.3, verbosity +0, noise 0)\n62 pairs")
+    assert "flip rate: 62/62 (100%)" in out
+    assert out.rstrip().endswith("(a simulated judge with planted biases, not a real model)")
+
+
+def test_position_with_an_llm_judge_on_the_fake_provider(capsys):
+    assert main(["position", "--judge", "llm-pairwise", "--provider", "fake"]) == 0
+    out = capsys.readouterr().out
+    # the fake LLM's empty replies can't be read, so every pair is left out
+    assert "0 pairs, each judged in both orders (62 left out" in out
+    assert "simulated judge" not in out
+
+
+def test_position_needs_a_pairwise_judge(capsys):
+    assert main(["position", "--judge", "nope"]) == 1
+    assert "no judge called 'nope'" in capsys.readouterr().err
